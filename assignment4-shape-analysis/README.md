@@ -23,7 +23,7 @@ For both, show the mean with all aligned shapes, the variance along the top thre
 - **Code1** centres each shape, scales it to unit norm, and finds the best rotation from an SVD, correcting for reflections.
 - **Code2** solves a linear least-squares problem for the translation and for $a = s\cos\theta$, $b = s\sin\theta$.
 - **Mean:** align every shape to the current mean, average, normalise, and repeat until the mean stops changing.
-- **Modes:** eigenvectors of the covariance of the aligned shapes, drawn as $\mu \pm 3\sqrt{\lambda_i}\,v_i$.
+- **Modes:** eigenvectors of the covariance of the aligned shapes, drawn as $\mu \pm 3\sqrt{\lambda_i} v_i$.
 
 ### Results
 

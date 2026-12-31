@@ -95,7 +95,7 @@ The parameter search takes a while, so the call to it is commented out in the no
 
 Learn a dictionary $D$ of 64 atoms for 8×8 patches of a chest CT image, with every atom satisfying $\lVert d_k \rVert_2 \le 1$:
 
-$$\min_{D,\,r} \sum_i \lVert x_i - D r_i \rVert_2^2 + \lambda \lVert r_i \rVert_p^p$$
+$$\min_{D, r} \sum_i \lVert x_i - D r_i \rVert_2^2 + \lambda \lVert r_i \rVert_p^p$$
 
 1. Use the same algorithm for every $p$, and learn only from patches with enough variance.
 2. Compare $p = 2, 1.6, 1.2, 0.8$: the objective, the atoms and the histogram of coefficients.
