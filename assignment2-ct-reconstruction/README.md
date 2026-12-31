@@ -7,6 +7,8 @@
 | 3. Incomplete data | [incomplete_data.ipynb](q3-incomplete-data/incomplete_data.ipynb) |
 | 4. Algebraic reconstruction (ART) | [art.ipynb](q4-art/art.ipynb) |
 
+The code for questions 2 and 4 was corrected after submission: the Shepp-Logan window in question 2, and the noise and step size in question 4. The results below are from the corrected code.
+
 ## Question 1: Radon transform
 
 ### Problem
@@ -48,7 +50,17 @@ $$x = t\cos\theta - s\sin\theta, \qquad y = t\sin\theta + s\cos\theta$$
 
 ### Results
 
-Halving the cutoff or using the cosine window gives a smoother image with blurrier edges.
+RRMSE for the unblurred phantom:
+
+| Filter | $L = \omega_{max}$ | $L = \omega_{max}/2$ |
+|---|---|---|
+| Ram-Lak | **0.393** | 0.436 |
+| Shepp-Logan | 0.396 | 0.438 |
+| Cosine | 0.408 | 0.473 |
+
+Shepp-Logan stays close to Ram-Lak because its window only falls to 0.64 at the cutoff. The cosine window falls to zero, so it smooths more. Halving the cutoff blurs the edges, and with Ram-Lak and Shepp-Logan the sharp cut also adds visible ringing.
+
+RRMSE for the blurred phantoms, with the Ram-Lak filter:
 
 | Image | RRMSE at $L = \omega_{max}$ |
 |---|---|
@@ -60,10 +72,6 @@ The error falls as $L$ grows and then levels off. S5 levels off earliest, since 
 
 ![Filters and cutoffs](q2-filtered-backprojection/question_2_partA.png)
 ![Error against cutoff](q2-filtered-backprojection/question_2_partC.png)
-
-### Known issue
-
-The Shepp-Logan window has an extra factor of π inside `np.sinc`, so it falls too quickly and turns negative near the cutoff. Its images are therefore smoother than the true filter would give.
 
 ## Question 3: Incomplete data
 
@@ -94,21 +102,22 @@ Reconstruct the chest CT from 180 projections, one per degree, with noise of 5% 
 
 ### Solution
 
-A ray is modelled as a strip, and its projection is the average of the pixels inside it. The pixels in each strip are found once and reused. `myART` goes through the rays in sequential or random order, and corrects the pixels of each ray by $\lambda$ times the mismatch, divided by the number of pixels in the strip.
+A ray is modelled as a strip, and its projection is the average of the pixels inside it. The pixels in each strip are found once and reused. `myART` goes through the rays in sequential or random order, and adds $\lambda$ times the mismatch to every pixel of the ray. This is the standard Kaczmarz step for a projection defined as an average. The noise uses a fixed random seed.
 
 ### Results
 
-RRMSE after 20 iterations, in sequential order:
+RRMSE with 5% noise, in sequential order:
 
 | λ | 0.1 | 0.2 | 0.3 | 0.4 | 0.5 | 0.6 | 0.7 | 0.8 | 0.9 | 1.0 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| RRMSE | 0.881 | 0.798 | 0.737 | 0.690 | 0.653 | 0.623 | 0.597 | 0.576 | 0.557 | **0.540** |
+| 5 iterations | **0.371** | 0.469 | 0.551 | 0.611 | 0.656 | 0.691 | 0.719 | 0.743 | 0.763 | 0.782 |
+| 20 iterations | **0.571** | 0.667 | 0.697 | 0.708 | 0.712 | 0.713 | 0.714 | 0.715 | 0.716 | 0.717 |
 
-A larger λ converges faster, and the error is still falling after 20 iterations.
+- The best result is λ = 0.1 stopped after 3 iterations, with an RRMSE of 0.355.
+- For λ up to about 0.6 the error falls at first and then rises, because later iterations fit the noise. Stopping early matters.
+- A larger λ follows each noisy measurement more closely, so its result is worse.
+- Without noise, λ = 0.1 keeps improving and reaches 0.251 after 20 iterations.
 
 ![ART convergence](q4-art/art_convergence.png)
 
-### Known issues
-
-- The line that adds the 5% noise is commented out, so these results are for noise-free projections.
-- The update divides by the strip's pixel count once more than the standard Kaczmarz step for this model, so the steps are very small. This is why convergence is slow.
+The saved reconstructions, `art_reconstruction_lambda_*.png`, are all taken after 20 iterations, so they show more noise than the best result.
